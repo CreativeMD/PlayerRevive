@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.options.EntitySelectorOptions;
@@ -14,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.player.Player;
@@ -54,6 +54,8 @@ public class PlayerRevive {
     public static final SoundEvent DEATH_SOUND = SoundEvent.createVariableRangeEvent(Identifier.tryBuild(MODID, "death"));
     public static final SoundEvent REVIVED_SOUND = SoundEvent.createVariableRangeEvent(Identifier.tryBuild(MODID, "revived"));
     
+    public static ReviveEventServer EVENT_SERVER;
+    
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
     
     public static final Supplier<AttachmentType<Bleeding>> BLEEDING = ATTACHMENT_TYPES.register(BLEEDING_NAME.getPath(), () -> AttachmentType.serializable(() -> new Bleeding())
@@ -82,7 +84,7 @@ public class PlayerRevive {
         NETWORK.registerType(StartSelfRevivePacket.class, StartSelfRevivePacket::new);
         
         CreativeConfigRegistry.ROOT.registerValue(MODID, CONFIG = new PlayerReviveConfig());
-        NeoForge.EVENT_BUS.register(new ReviveEventServer());
+        NeoForge.EVENT_BUS.register(EVENT_SERVER = new ReviveEventServer());
         
         EntitySelectorOptions.register("bleeding", x -> {
             boolean value = x.getReader().readBoolean();
@@ -98,7 +100,7 @@ public class PlayerRevive {
     }
     
     private void serverStarting(final RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("revive").requires(x -> x.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).then(Commands.argument("players",
+        event.getDispatcher().register(Commands.literal("revive").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(Commands.argument("players",
             EntityArgument.players()).executes(x -> {
                 Collection<ServerPlayer> players = EntityArgument.getPlayers(x, "players");
                 for (ServerPlayer player : players)

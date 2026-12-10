@@ -1,5 +1,7 @@
 package team.creative.playerrevive.server;
 
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerChunkCache;
@@ -14,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -37,13 +38,12 @@ public class ReviveEventServer {
         return PlayerRevive.CONFIG.bleedInSingleplayer || player.level().getServer().isPublished();
     }
     
-    @SubscribeEvent
-    public void executeCommand(CommandEvent event) {
-        var source = event.getParseResults().getContext().getSource();
-        if (PlayerRevive.CONFIG.bleeding.disableServerCommands && source.isPlayer() && PlayerReviveServer.getBleeding(source.getPlayer()).isBleeding()) {
-            source.getPlayer().sendSystemMessage(Component.translatable("playerrevive.chat.no_commands"));
-            event.setCanceled(true);
+    public boolean executeCommand(CommandSourceStack executionContext, ParseBox.Result command, String commandString) {
+        if (PlayerRevive.CONFIG.bleeding.disableServerCommands && executionContext.isPlayer() && PlayerReviveServer.getBleeding(executionContext.getPlayer()).isBleeding()) {
+            executionContext.getPlayer().sendSystemMessage(Component.translatable("playerrevive.chat.no_commands"));
+            return true;
         }
+        return false;
     }
     
     @SubscribeEvent

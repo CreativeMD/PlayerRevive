@@ -6,6 +6,7 @@
     ],
     "mixins": [
         "CombatTrackerAccessor",
+        "CommandsMixin",
         "PlayerMixin",
         "ServerPlayerMixin"
     ],
