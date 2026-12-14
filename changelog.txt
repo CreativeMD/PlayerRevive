@@ -1,3 +1,6 @@
+2.1.5
+Updated to NeoForge 26.4.0.31-beta
+
 2.1.4
 Added reviveItemSpeedMultiplier which multiplies revive speed when revive item is consumed
 
